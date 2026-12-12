@@ -9,8 +9,9 @@ const Config = Schema.object({
 
 export default function createFeature() {
   return channelFeature({ id: 'notification-serverchan', name: 'Server 酱通知', description: '支持 Server 酱 Turbo 与 Server 酱³', config: Config,
-    async send(config, message, signal) {
-      const key = config.sendKey.trim()
+    routable: true,
+    async send(config, message, signal, target) {
+      const key = (message.type === 'test' || !target ? config.sendKey : target).trim()
       if (!/^[A-Za-z0-9_-]{1,256}$/u.test(key)) throw new NotificationError('SendKey 格式无效')
       const id = /^sctp(\d+)t/u.exec(key)?.[1]
       if (!id && key.startsWith('sctp')) throw new NotificationError('Server 酱³ SendKey 格式无效')
