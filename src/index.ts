@@ -9,7 +9,7 @@ const Config = Schema.object({
 
 export default function createFeature() {
   return channelFeature({ id: 'notification-serverchan', name: 'Server 酱通知', description: '支持 Server 酱 Turbo 与 Server 酱³', config: Config,
-    routable: true,
+    routable: true, target: { label: '接收方 SendKey', placeholder: '留空使用渠道配置的 SendKey' },
     async send(config, message, signal, target) {
       const key = (message.type === 'test' || !target ? config.sendKey : target).trim()
       if (!/^[A-Za-z0-9_-]{1,256}$/u.test(key)) throw new NotificationError('SendKey 格式无效')
