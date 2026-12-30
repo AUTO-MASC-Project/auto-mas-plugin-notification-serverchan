@@ -10,13 +10,13 @@ export default function createFeature() {
   return channelFeature({ id: 'notification-serverchan', name: 'Server 酱通知', description: '支持 Server 酱 Turbo 与 Server 酱³', config: Config,
     capabilities: { format: 'markdown', maxTitle: 32, maxBody: 30000 },
     recipient: { label: '接收方 SendKey', placeholder: '留空使用渠道配置的 SendKey', secret: true },
-    async send(config, message, { signal, recipient }) {
+    async send(config, message, { signal, recipient, network }) {
       const key = (recipient || config.sendKey).trim()
       if (!/^[A-Za-z0-9_-]{1,256}$/u.test(key)) throw new NotificationError('SendKey 格式无效')
       const id = /^sctp(\d+)t/u.exec(key)?.[1]
       if (!id && key.startsWith('sctp')) throw new NotificationError('Server 酱³ SendKey 格式无效')
       const address = id ? `https://${id}.push.ft07.com/send/${key}.send` : `https://sctapi.ftqq.com/${key}.send`
-      const response = await postJson(address, { title: message.title, desp: message.markdown ?? message.text }, signal)
+      const response = await postJson(network.fetch, address, { title: message.title, desp: message.markdown ?? message.text }, signal)
       if (jsonObject(await notificationJson(response)).code !== 0) throw new NotificationError('Server 酱拒绝了此通知，请检查 SendKey 和配额')
       return 'submitted'
     },
